@@ -40,6 +40,16 @@ The WebKit tests open a real window and need a desktop session. No test hits Ama
 
 Never upload release assets by hand: they would lack the provenance attestation. The asset name `Earshelf-macos-universal.zip` must stay stable (README install command). The app is ad-hoc signed only; there is no paid Developer ID or notarization.
 
+## Copying books to the Garmin watch
+
+When the user asks to put a converted book on the watch (fēnix 6S, MTP over USB), run `python3 scripts/garmin-push.py <chapter folder> [name on watch]`, not Garmin Express:
+
+- Garmin Express 7.29.3+ on macOS fails audiobook transfers with a false "Storage Limit Reached" (its log shows `Folder not found` / `RenuErrorDomain Code=103`) and leaves one empty folder per chapter on the watch. Chapters later put into those leftover folders show up as a second book with the same title.
+- The script deletes `Audiobooks/<name>` on the watch, recreates it, and sends every chapter straight into it. Rerun it to fix a split book. Pass the name already on the watch (check with `mtp-folders`) so you don't create a duplicate.
+- Quit Garmin Express and its `Garmin Express Service` first (`pkill -f "Garmin Express"`); it holds the USB device. Needs `brew install libmtp`.
+- Don't use `mtp-sendfile`/`mtp-connect --sendfile`: they ignore the destination path and drop the file in `Music`, where it plays as a song without a saved position.
+- The watch indexes after it's unplugged; ask the user to check the book on the watch.
+
 ## Invariants
 
 - Never overwrite or delete user files. Book output and downloads are staged in a hidden `.earshelf-*` directory next to the target and published with `publish()` (exclusive `renamex_np`). Originals are never modified.
